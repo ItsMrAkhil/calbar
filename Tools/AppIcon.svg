@@ -4,7 +4,10 @@
       <stop offset="0" stop-color="#4F8BFF"/>
       <stop offset="1" stop-color="#1D4ED8"/>
     </linearGradient>
+    <!-- Everything stays inside the rounded square, so the corners are transparent on any background. -->
+    <clipPath id="shape"><rect width="1024" height="1024" rx="228"/></clipPath>
   </defs>
+  <g clip-path="url(#shape)">
   <rect x="0" y="0" width="1024" height="1024" rx="228" fill="url(#bg)"/>
   <!-- the menu bar, with Calbar's item lit -->
   <rect x="0" y="0" width="1024" height="150" rx="0" fill="#FFFFFF" fill-opacity="0.16"/>
@@ -20,4 +23,5 @@
   <circle cx="512" cy="510" r="62" fill="#2563EB"/>
   <circle cx="512" cy="510" r="40" fill="none" stroke="#FFFFFF" stroke-width="10"/>
   <rect x="582" y="732" width="200" height="36" rx="18" fill="#2563EB"/>
+  </g>
 </svg>
