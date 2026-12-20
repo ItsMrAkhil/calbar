@@ -1,0 +1,8 @@
+.build/
+build/
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+.DS_Store
+# Your own OAuth client IDs: see Config.example.env
+Config.local.env

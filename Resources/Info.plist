@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Calbar</string>
+	<key>CFBundleDisplayName</key>
+	<string>Calbar</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.calbar.Calbar</string>
+	<key>CFBundleExecutable</key>
+	<string>Calbar</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Calbar shows your events in the menu bar. They stay on this Mac.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Calbar shows your events in the menu bar. They stay on this Mac.</string>
+	<!-- build.sh fills these in from Config.local.env. -->
+	<key>CalbarGoogleClientID</key>
+	<string></string>
+	<key>CalbarGoogleClientSecret</key>
+	<string></string>
+	<key>CalbarMicrosoftClientID</key>
+	<string></string>
+</dict>
+</plist>
