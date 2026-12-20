@@ -127,3 +127,13 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(OAuth.emailFromIDToken("x.\(payload).y"), "sam@example.com")
     }
 }
+
+final class UpdaterTests: XCTestCase {
+    func testVersionsCompareByNumber() {
+        XCTAssertTrue(Updater.isNewer("0.10.0", than: "0.9.1"))
+        XCTAssertTrue(Updater.isNewer("v1.0", than: "0.9.9"))
+        XCTAssertFalse(Updater.isNewer("0.2.0", than: "0.2"))
+        XCTAssertFalse(Updater.isNewer("0.1.9", than: "0.2.0"))
+        XCTAssertEqual(Updater.version(fromTag: "v0.3.1"), "0.3.1")
+    }
+}

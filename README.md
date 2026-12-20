@@ -52,6 +52,32 @@ Sign-in uses OAuth 2.0 with PKCE in your own browser and a one-off address on `1
 
 Without client IDs, add the account in System Settings → Internet Accounts instead: Calbar shows it through Mac Calendar.
 
+## Releasing
+
+Releases work as in Link Director. On GitHub: **Actions → Release → Run workflow**, and pick which
+part of the version goes up (patch by default).
+
+1. It compares the code with the last release (the newest `v1.2.3` tag). Only `Sources`, `Resources`,
+   `Package.swift`, `Package.resolved` and `build.sh` count, so README, website or workflow edits
+   alone don't make a release. If nothing changed, it stops there and says so.
+2. Otherwise it runs the tests, builds the app, signs it with the Developer ID, notarizes it, and
+   makes a **draft** release with a `.dmg` (`Tools/make-dmg.sh`: an install window with an arrow from
+   the app to Applications) and an `appcast.xml` signed for Sparkle (`Tools/make-appcast.sh`).
+3. Open the draft, write the release notes and press **Publish release**. Publishing tags the commit,
+   and puts the notes into the appcast (`Tools/appcast-notes.sh`), where Calbar's updater reads them.
+   Running the workflow again before publishing replaces the draft.
+
+Calbar checks `releases/latest/download/appcast.xml` about once a day (Settings, General, App), and
+installs an update when you choose Install. `Tools/release-check.sh` is the check, and runs the same on
+your Mac.
+
+The workflow needs these repository secrets: `DEVELOPER_ID_P12` (the Developer ID certificate as a
+base64 `.p12`) and `DEVELOPER_ID_P12_PASSWORD`; `NOTARY_KEY` (an App Store Connect API key's `.p8`
+contents), `NOTARY_KEY_ID` and `NOTARY_ISSUER` (empty for an Individual Key); and
+`SPARKLE_PRIVATE_KEY`, Calbar's own update key (`generate_keys --account calbar -x <file>` exports it).
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `MICROSOFT_CLIENT_ID` are optional: without them the
+release has no direct sign-in, and still shows every account in Mac Calendar.
+
 ## Also from the same maker
 
 [Link Director](https://itsmrakhil.github.io/link-director/): every link, in the right browser. A free Mac app that asks where each link should open: any browser, any Chrome profile, or straight in its app.

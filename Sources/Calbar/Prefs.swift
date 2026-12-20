@@ -80,6 +80,10 @@ struct Prefs: Codable, Equatable {
     var hotKey: HotKeySpec = .standard
     var onboarded = false
     var accounts: [RemoteAccount] = []
+    /// Sparkle checks GitHub for a new version about once a day (Updater.swift).
+    var checkForUpdates = true
+    var lastUpdateCheck: Date?
+    var latestRelease: Release?
 
     init() {}
 
@@ -101,6 +105,9 @@ struct Prefs: Codable, Equatable {
         hotKey = (try? c.decode(HotKeySpec.self, forKey: .hotKey)) ?? d.hotKey
         onboarded = (try? c.decode(Bool.self, forKey: .onboarded)) ?? d.onboarded
         accounts = (try? c.decode([RemoteAccount].self, forKey: .accounts)) ?? d.accounts
+        checkForUpdates = (try? c.decode(Bool.self, forKey: .checkForUpdates)) ?? d.checkForUpdates
+        lastUpdateCheck = try? c.decode(Date.self, forKey: .lastUpdateCheck)
+        latestRelease = try? c.decode(Release.self, forKey: .latestRelease)
     }
 
     private static let key = "prefs"

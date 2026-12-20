@@ -243,6 +243,13 @@ struct GeneralPage: View {
         }
     }
 
+    private var updateDetail: String {
+        let current = Updater.currentVersion
+        if let update = store.availableUpdate { return "\(update.version) is available. You have \(current)" }
+        if store.prefs.latestRelease != nil { return "You have \(current), the latest" }
+        return "You have \(current)"
+    }
+
     private var appSection: some View {
         SectionBox(title: "App") {
             SettingRow(title: "Open at login") {
@@ -250,6 +257,15 @@ struct GeneralPage: View {
             }
             SettingRow(title: "Open the panel from anywhere", detail: "Change it in Shortcuts") {
                 KeyCap(text: store.prefs.hotKey.display)
+            }
+            SettingRow(title: "Check for updates", detail: updateDetail) {
+                if let update = store.availableUpdate {
+                    PlainButton(title: "Install…", primary: true) { Updater.shared.check() }
+                        .help("Downloads \(update.version), then relaunches Calbar")
+                } else {
+                    PlainButton(title: "Check Now") { Updater.shared.check() }
+                }
+                LDSwitch(isOn: $store.prefs.checkForUpdates, label: "Check for updates").help("Check once a day")
             }
             SettingRow(title: "Link Director", detail: "Every link, in the right browser. From the maker of Calbar") {
                 PlainButton(title: "Learn More…") { NSWorkspace.shared.open(URL(string: "https://itsmrakhil.github.io/link-director/")!) }

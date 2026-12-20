@@ -38,9 +38,24 @@ plutil -replace CalbarGoogleClientID -string "${GOOGLE_CLIENT_ID:-}" "$plist"
 plutil -replace CalbarGoogleClientSecret -string "${GOOGLE_CLIENT_SECRET:-}" "$plist"
 plutil -replace CalbarMicrosoftClientID -string "${MICROSOFT_CLIENT_ID:-}" "$plist"
 
+# Sparkle, which installs updates.
+mkdir -p "$APP/Contents/Frameworks"
+ditto .build/release/Sparkle.framework "$APP/Contents/Frameworks/Sparkle.framework"
+install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/Calbar"
+
 if [ -n "${DEVELOPER_ID:-}" ]; then
-  codesign --force --timestamp --options runtime --entitlements Resources/Calbar.entitlements --sign "$DEVELOPER_ID" "$APP"
+  # The hardened runtime and a timestamp are what notarization asks for. Sparkle's helpers are
+  # signed inside out, as Sparkle's documentation describes, and the downloader keeps its entitlements.
+  sign() { codesign --force --timestamp --options runtime --sign "$DEVELOPER_ID" "$@"; }
+  sparkle="$APP/Contents/Frameworks/Sparkle.framework"
+  sign "$sparkle/Versions/B/XPCServices/Installer.xpc"
+  sign --preserve-metadata=entitlements "$sparkle/Versions/B/XPCServices/Downloader.xpc"
+  sign "$sparkle/Versions/B/Autoupdate"
+  sign "$sparkle/Versions/B/Updater.app"
+  sign "$sparkle"
+  sign --entitlements Resources/Calbar.entitlements "$APP"
 else
+  # Sparkle.framework keeps the signature it ships with.
   codesign --force --entitlements Resources/Calbar.entitlements --sign "${SIGN_IDENTITY:--}" "$APP"
 fi
 echo "Built $APP"

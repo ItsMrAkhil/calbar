@@ -59,6 +59,11 @@ final class StatusBar: NSObject {
     @objc private func clicked(_ sender: NSStatusBarButton) {
         if NSApp.currentEvent?.type == .rightMouseUp {
             let menu = NSMenu()
+            if let update = Store.shared.availableUpdate {
+                menu.addItem(ClosureMenuItem("Install Calbar \(update.version)…") { Updater.shared.check() })
+            } else {
+                menu.addItem(ClosureMenuItem("Check for Updates…") { Updater.shared.check() })
+            }
             menu.addItem(ClosureMenuItem("Settings…") { SettingsWindow.shared.show() })
             menu.addItem(.separator())
             menu.addItem(ClosureMenuItem("Quit Calbar") { NSApp.terminate(nil) })

@@ -16,6 +16,15 @@
 	<string>0.1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<!-- Sparkle updates for the GitHub download (Updater.swift, Tools/make-appcast.sh). -->
+	<key>SUFeedURL</key>
+	<string>https://github.com/ItsMrAkhil/calbar/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>OUsAcADMLEV6U4brQ0NYLbXqCrYH9HmZTqR3bnqlWgg=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>LSUIElement</key>

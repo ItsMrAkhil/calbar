@@ -1,0 +1,159 @@
+# Actions → Release → Run workflow.
+# Stops if the app hasn't changed since the last release. Otherwise it tests and builds the app
+# and makes a draft release with the .dmg attached and the changes listed. Write the notes on the
+# draft and press "Publish release": that publishes it and tags the commit, and puts the notes
+# into the release's appcast.xml, where the app's updater reads them.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version goes up
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check for changes
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      version: ${{ steps.check.outputs.version }}
+      last: ${{ steps.check.outputs.last }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # all history and tags, to compare with the last release
+
+      - name: Compare with the last release
+        id: check
+        run: Tools/release-check.sh "${{ inputs.bump }}" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Nothing to release
+        if: steps.check.outputs.changed != 'true'
+        run: |
+          echo "::notice title=Nothing to release::The app hasn't changed since ${{ steps.check.outputs.last }}."
+          {
+            echo "### Nothing to release"
+            echo "The app hasn't changed since **${{ steps.check.outputs.last }}**, so no release was made."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  draft:
+    name: Build and draft v${{ needs.check.outputs.version }}
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: macos-15
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test
+        run: swift test
+
+      - name: Set up the Developer ID
+        env:
+          P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          if [ -z "$P12" ] || [ -z "$P12_PASSWORD" ]; then
+            echo "::error title=No Developer ID::Add the DEVELOPER_ID_P12 and DEVELOPER_ID_P12_PASSWORD secrets to sign the app."
+            exit 1
+          fi
+          # A keychain of its own for this run, holding only the certificate, with Apple's
+          # Developer ID intermediate so the signature chains to Apple's root.
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security import "$RUNNER_TEMP/developer-id.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/developer-id.p12"
+          curl -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o "$RUNNER_TEMP/DeveloperIDG2CA.cer"
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity=$(security find-identity -v -p codesigning "$keychain" | grep -o '"Developer ID Application: [^"]*"' | tr -d '"' | head -1)
+          [ -n "$identity" ] || { echo "::error title=No Developer ID::The certificate didn't import as a valid signing identity."; exit 1; }
+          echo "DEVELOPER_ID=$identity" >> "$GITHUB_ENV"
+
+      - name: Build, sign and notarize
+        env:
+          # Optional: without them, the release still shows Mac Calendar, and Google and Microsoft
+          # accounts added in System Settings; only direct sign-in needs them (Config.example.env).
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          if [ -z "$NOTARY_KEY" ] || [ -z "$NOTARY_KEY_ID" ]; then
+            echo "::error title=No notary key::Add the NOTARY_KEY and NOTARY_KEY_ID secrets (and NOTARY_ISSUER for a Team Key)."
+            exit 1
+          fi
+          plutil -replace CFBundleShortVersionString -string "$VERSION" Resources/Info.plist
+          plutil -replace CFBundleVersion -string "${{ github.run_number }}" Resources/Info.plist
+          ./build.sh
+          Tools/notarize.sh build/Calbar.app
+          Tools/make-dmg.sh "$VERSION"
+          Tools/notarize.sh "build/Calbar-$VERSION.dmg"
+          spctl --assess --type open --context context:primary-signature -v "build/Calbar-$VERSION.dmg"
+          spctl --assess --type execute -v build/Calbar.app
+
+      - name: Sign the update for Sparkle
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SPARKLE_PRIVATE_KEY" ]; then
+            echo "::error title=No update key::Add the SPARKLE_PRIVATE_KEY secret to sign updates."
+            exit 1
+          fi
+          Tools/make-appcast.sh "$VERSION"
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+
+      - name: Write the draft notes
+        run: Tools/release-check.sh "${{ inputs.bump }}"
+
+      - name: Create the draft release
+        run: |
+          # Drafts left by earlier runs were never published: this one replaces them.
+          gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName' |
+            while read -r tag; do gh release delete "$tag" --yes; done
+          url=$(gh release create "v$VERSION" "build/Calbar-$VERSION.dmg" build/appcast.xml \
+            --draft --target "$GITHUB_SHA" --title "v$VERSION" --notes-file build/release-notes.md)
+          {
+            echo "### Draft ready: v$VERSION"
+            echo "Write the release notes on the draft, then press **Publish release**: $url"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  notes:
+    name: Put the notes in the appcast
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add the notes
+        run: Tools/appcast-notes.sh "${{ github.event.release.tag_name }}"

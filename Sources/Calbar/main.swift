@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         store.start()
         bar.update(store)
+        Updater.shared.start()
         HotKey.register(store.prefs.hotKey) { PanelController.shared.toggle() }
 
         if !store.prefs.onboarded {
