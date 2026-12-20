@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · Calbar</title>
+<meta name="description" content="Calbar collects no data. What it reads, what it stores on your Mac, and the requests it makes.">
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --bg: #ffffff; --text: #14161b; --muted: #5b6270; --line: #e3e7ee; --accent: #2563eb;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111318; --text: #eceff4; --muted: #a2a9b6; --line: #262a33; --accent: #6f9bff; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 24px 72px; }
+  a { color: var(--accent); }
+  .back { font-size: 15px; text-decoration: none; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 18px 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 20px; margin: 36px 0 8px; }
+  .updated { color: var(--muted); margin: 0 0 28px; }
+  .summary { border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; font-size: 17px; }
+  ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Calbar</a>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated 20 December 2026. Applies to Calbar for Mac.</p>
+
+  <p class="summary"><strong>Calbar doesn’t collect any data.</strong> It has no account, no analytics, no ads and
+    no tracking, and there is no Calbar server. Your events and settings stay on your Mac.</p>
+
+  <h2>What Calbar reads</h2>
+  <ul>
+    <li><strong>Mac Calendar</strong>, if you allow it: your calendars and events, read on your Mac through macOS, to show them in the menu bar and panel.</li>
+    <li><strong>Google Calendar and Microsoft 365</strong>, only if you sign in to them in Calbar: your calendar list and events, fetched from Google or Microsoft straight to your Mac. Calbar asks for read-only access to your calendars, plus your email address to tell accounts apart (Microsoft calls this “read your profile”).</li>
+  </ul>
+  <p>Calbar never changes your events. It reads them to show them, and to find meeting links in them.</p>
+
+  <h2>What stays on your Mac</h2>
+  <ul>
+    <li><strong>Your settings:</strong> your style, layout, shortcut, the calendars you hid and the accounts you added.</li>
+    <li><strong>Sign-ins:</strong> the tokens Google and Microsoft give Calbar are kept in your Mac’s Keychain. Signing out in Calbar deletes them.</li>
+    <li><strong>Events</strong> are kept in memory while Calbar runs, and are not saved to disk by Calbar.</li>
+  </ul>
+  <p>None of this is sent to the developer or to anyone else.</p>
+
+  <h2>The requests it makes</h2>
+  <ul>
+    <li><strong>Google and Microsoft</strong>, only for accounts you signed in to: to sign in, and to fetch your calendars about every ten minutes, plus when your Mac wakes, when the day changes and when you look at another month. Google’s and Microsoft’s own privacy policies cover those requests.</li>
+    <li><strong>Meeting links</strong> open in your browser or the meeting app when you click Join, which then handles them under its own privacy policy.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>Calbar collects no data from anyone, including children.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+  <h2>Questions</h2>
+  <p>Ask on <a href="https://github.com/ItsMrAkhil/calbar/issues">GitHub</a>. Calbar is open source, so you can also <a href="https://github.com/ItsMrAkhil/calbar">read its code</a>.</p>
+
+  <footer>Calbar · <a href="./">Website</a> · <a href="https://github.com/ItsMrAkhil/calbar">Source</a></footer>
+</main>
+</body>
+</html>
